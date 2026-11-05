@@ -89,6 +89,19 @@ def test_orgao_generico_sem_estado_nao_casa_sozinho(abas):
     assert casamento.classificar(c, abas).decisao != "JA_NA_PLANILHA"
 
 
+def test_cliente_abreviado_no_cadastro_casa(abas):
+    # rodada de 05/11/2026: cadastro "FUNDACAO INSTIT BRAS DE GEOGRAFIA E ESTATISTICA IBGE" (demanda 152/2026)
+    c = _cert("cesgranrio", "FUNDAÇÃO INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA - IBGE", "", cargos=("Recenseador",))
+    assert casamento.classificar(c, abas).decisao == "JA_NA_PLANILHA"
+
+
+@pytest.mark.parametrize("cargo", ["Analista", "Agente Administrativo", "Técnico Administrativo", "Professor"])
+def test_secretaria_generica_sem_uf_nao_casa_nem_com_bonus(abas, cargo):
+    # rodada de 05/11/2026: "SECRETARIA DE ADMINISTRAÇÃO" (Camboriú-SC) casava com a SAD-PE a 85 pelo bônus de cargo
+    c = _cert("idecan", "SECRETARIA DE ADMINISTRAÇÃO", "", cargos=(cargo,))
+    assert casamento.classificar(c, abas).decisao != "JA_NA_PLANILHA"
+
+
 def test_orgao_com_varios_codigos_conta_como_ja_na_planilha(abas):
     res = casamento.classificar(_cert("cebraspe", "Câmara dos Deputados", "DF"), abas)
     assert res.decisao == "JA_NA_PLANILHA"

@@ -115,6 +115,11 @@ def _score(certame: Certame, linha: dict) -> float:
         cargos = {w for c in certame.cargos for w in N.orgao_tokens(c.nome)} - _GENERICOS
         if cargos & N.orgao_tokens(linha.get("CARGO")):
             s += 10
+    # sem UF no certame, só casa sozinho com ao menos 2 termos distintivos em comum; o teto vale também depois dos
+    # bônus (rodada de 05/11/2026: "SECRETARIA DE ADMINISTRAÇÃO" de Camboriú-SC chegou a 85 contra a SAD-PE só com o
+    # bônus de cargo)
+    if not uf_cert and len((to & tc) - _TIPOS) < 2:
+        s = min(s, 80)
     return max(0.0, min(s, 100.0))
 
 
