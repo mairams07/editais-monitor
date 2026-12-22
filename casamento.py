@@ -99,6 +99,10 @@ def _score(certame: Certame, linha: dict) -> float:
     s = max(s_cli, s_obj)
     if s == 0:
         return 0.0
+    # órgão "guarda-chuva" (Governo do Estado, Município) × órgão com tipo próprio (Defensoria, Secretaria de Educação):
+    # pelo nome não dá para saber se é o mesmo certame; vai para conferência em vez de sumir como já existente
+    # (rodada de 22/12/2026: o concurso unificado do Governo do Maranhão casou com a DPE-MA)
+    teto_guarda_chuva = s_cli >= s_obj and bool(tipo_o) != bool(tipo_c)
     # UF da linha só vale se for sigla válida: linhas coladas com colunas deslocadas trazem a cidade na coluna UF
     # (rodada de 08/10/2026: "Macapá" na coluna UF fez a PC-AP não casar consigo mesma)
     uf_col = N.texto(linha.get("UF"))
@@ -119,6 +123,8 @@ def _score(certame: Certame, linha: dict) -> float:
     # bônus (rodada de 05/11/2026: "SECRETARIA DE ADMINISTRAÇÃO" de Camboriú-SC chegou a 85 contra a SAD-PE só com o
     # bônus de cargo)
     if not uf_cert and len((to & tc) - _TIPOS) < 2:
+        s = min(s, 80)
+    if teto_guarda_chuva:
         s = min(s, 80)
     return max(0.0, min(s, 100.0))
 

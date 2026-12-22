@@ -102,6 +102,15 @@ def test_secretaria_generica_sem_uf_nao_casa_nem_com_bonus(abas, cargo):
     assert casamento.classificar(c, abas).decisao != "JA_NA_PLANILHA"
 
 
+@pytest.mark.parametrize("banca,orgao,uf,cargo", [
+    ("fcc", "GOVERNO DO ESTADO DO MARANHÃO", "MA", "Analista Ambiental"),
+])
+def test_orgao_guarda_chuva_nao_casa_com_orgao_de_tipo_proprio(abas, banca, orgao, uf, cargo):
+    # rodada de 22/12/2026: o concurso unificado do Governo do MA casava com a DPE-MA
+    res = casamento.classificar(_cert(banca, orgao, uf, cargos=(cargo,)), abas)
+    assert res.decisao != "JA_NA_PLANILHA"
+
+
 def test_orgao_com_varios_codigos_conta_como_ja_na_planilha(abas):
     res = casamento.classificar(_cert("cebraspe", "Câmara dos Deputados", "DF"), abas)
     assert res.decisao == "JA_NA_PLANILHA"
