@@ -115,10 +115,15 @@ def _score(certame: Certame, linha: dict) -> float:
     b = N.banca(linha.get("BANCA"))
     if b and b == certame.banca:
         s += 5
+    mesma_banca = bool(b and b == certame.banca)
     if certame.cargos and linha.get("CARGO"):
         cargos = {w for c in certame.cargos for w in N.orgao_tokens(c.nome)} - _GENERICOS
         if cargos & N.orgao_tokens(linha.get("CARGO")):
             s += 10
+            # mesma banca + mesmo cargo confirma o certame mesmo com órgão guarda-chuva na planilha
+            # (rodada de 23/12/2026: CGM e SEMEC de Porto Velho, Cebraspe, = demanda 512/2025 "Prefeitura de Porto Velho")
+            if mesma_banca:
+                teto_guarda_chuva = False
     # sem UF no certame, só casa sozinho com ao menos 2 termos distintivos em comum; o teto vale também depois dos
     # bônus (rodada de 05/11/2026: "SECRETARIA DE ADMINISTRAÇÃO" de Camboriú-SC chegou a 85 contra a SAD-PE só com o
     # bônus de cargo)

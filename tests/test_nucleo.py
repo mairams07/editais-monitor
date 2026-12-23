@@ -111,6 +111,16 @@ def test_orgao_guarda_chuva_nao_casa_com_orgao_de_tipo_proprio(abas, banca, orga
     assert res.decisao != "JA_NA_PLANILHA"
 
 
+@pytest.mark.parametrize("banca,orgao,uf,cargo", [
+    ("cebraspe", "Controladoria-Geral do Município de Porto Velho (CGM)", "RO", "Técnico de Controle Interno"),
+    ("cebraspe", "Secretaria Municipal de Economia de Porto Velho (SEMEC)", "RO", "Auditor Fiscal da Receita Municipal"),
+])
+def test_orgao_de_tipo_proprio_casa_com_guarda_chuva_se_banca_e_cargo_batem(abas, banca, orgao, uf, cargo):
+    # rodada de 23/12/2026: demanda 512/2025 registrada como "Prefeitura Municipal de Porto Velho"
+    res = casamento.classificar(_cert(banca, orgao, uf, cargos=(cargo,)), abas)
+    assert res.decisao == "JA_NA_PLANILHA"
+
+
 def test_orgao_com_varios_codigos_conta_como_ja_na_planilha(abas):
     res = casamento.classificar(_cert("cebraspe", "Câmara dos Deputados", "DF"), abas)
     assert res.decisao == "JA_NA_PLANILHA"
